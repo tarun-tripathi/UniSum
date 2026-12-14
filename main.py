@@ -1,5 +1,5 @@
 from dotenv import load_dotenv
-from fastapi import FastAPI,UploadFile,File
+from fastapi import FastAPI,UploadFile,File,HTTPException
 from pydantic import BaseModel,Field
 
 from langchain_community.vectorstores.utils import filter_complex_metadata
@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from youtube_transcript_api import YouTubeTranscriptApi
 from youtube_transcript_api._errors import TranscriptsDisabled, NoTranscriptFound
 from langchain_core.documents import Document
+from youtube_utils import extract_video_id, fetch_transcript_text
 
 # from langchain.schema import Document
 from langchain_chroma import Chroma
@@ -273,6 +274,35 @@ def webQueryRequest(postBody:WebRagRequest2):
     print("--------------------------------------------")
     return {"message":clean_response(output.content)}
 
+
+class YoutubeRagRequest(BaseModel):
+    youtube_url:Annotated[str,Field(..., title="A YouTube video link",description="Video must have captions (subtitles) available",examples=["https://www.youtube.com/watch?v=dQw4w9WgXcQ"])]
+
+@app.post("/youtube-rag")
+
+def youtube_rag_app(postBody:YoutubeRagRequest):
+    """Index a YouTube video's captions. Ask questions with POST /web-query."""
+    try:
+        video_id = extract_video_id(postBody.youtube_url)
+        transcript = fetch_transcript_text(video_id)
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+    except (TranscriptsDisabled, NoTranscriptFound):
+        raise HTTPException(status_code=404, detail="No captions available for this video")
+
+    page = Document(page_content=transcript, metadata={"source": f"https://www.youtube.com/watch?v={video_id}"})
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=450, chunk_overlap=50, separators=["\n\n", "\n", ".", ""]
+    )
+    splits = text_splitter.split_documents([page])
+    collection_name = str(uuid.uuid4())+"collection"
+    vector_store = Chroma(
+            embedding_function=embedding_model,
+            persist_directory='chroma_db',
+            collection_name=collection_name
+    )
+    vector_store.add_documents(splits)
+    return {"message":collection_name}
 
 
 

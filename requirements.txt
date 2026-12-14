@@ -15,3 +15,5 @@ langchain-chroma
 langchain-experimental
 python-multipart
 youtube-transcript-api
+streamlit
+requests
