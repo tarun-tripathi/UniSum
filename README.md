@@ -1,261 +1,125 @@
-#  UniSum — Multi-Source RAG Application
+# UniSum: Multi-Source RAG Application
 
-> An intelligent AI-powered backend that lets you **ask questions** from PDFs, Websites, and YouTube videos using Retrieval-Augmented Generation (RAG).
+Ask questions about a **PDF, a website or a YouTube video** and get answers grounded only in that content. UniSum is a FastAPI backend with a Streamlit interface, built on Retrieval-Augmented Generation (RAG).
 
----
+Major project for B.Tech (AI & ML), LNCT Bhopal, Session 2025-26.
 
-##  What is UniSum?
-
-UniSum is a **FastAPI-based RAG (Retrieval-Augmented Generation) system** that:
--  Ingests **PDF documents**
--  Scrapes and understands **websites**
--  Extracts transcripts from **YouTube videos**
--  Uses **DeepSeek LLM** (via HuggingFace) to answer your questions based on the content
-
-No hallucinations — the AI only answers from the content **you provide**.
-
----
-
-##  Project Structure
+## How it works
 
 ```
-MultiSourceRAG/
-├── main.py               # FastAPI app — all API endpoints
-├── requirements.txt      # Python dependencies
-├── .env                  # API keys (not pushed to GitHub)
-├── .env_example          # Template for environment variables
-├── MANUAL_TESTING.md     # How to test the API manually
-├── demo.txt              # Demo/test notes
-├── test_api.sh           # Shell script for API testing
-├── test_pdf.sh           # Shell script for PDF testing
-├── uploads/              # Uploaded PDFs stored here
-└── chroma_db/            # ChromaDB vector store (auto-generated)
+PDF / Website URL / YouTube link
+        |
+Content extraction      PyMuPDF  |  WebBaseLoader  |  youtube-transcript-api
+        |
+Chunking                RecursiveCharacterTextSplitter (450 characters, 50 overlap)
+        |
+Embeddings              sentence-transformers/all-MiniLM-L6-v2
+        |
+Vector store            ChromaDB (one collection per source)
+        |
+Question  ->  top-k chunks retrieved (5 for PDF, 10 for web and video)
+        |
+DeepSeek-R1 (Hugging Face endpoint) answers using only those chunks
 ```
 
----
+The prompt tells the model to answer only from the retrieved context and to reply `no` when the answer is not there, which keeps answers grounded.
 
-##  Tech Stack
+## Tech stack
 
 | Layer | Technology |
-|---|---|
-| **Backend Framework** | FastAPI |
-| **LLM** | DeepSeek-R1 (via HuggingFace Endpoint) |
-| **Embeddings** | `sentence-transformers/all-MiniLM-L6-v2` |
-| **Vector Database** | ChromaDB |
-| **PDF Parsing** | PyMuPDF (fitz) |
-| **Web Scraping** | LangChain WebBaseLoader |
-| **YouTube** | youtube-transcript-api |
-| **Orchestration** | LangChain |
+|:--|:--|
+| Backend | FastAPI, Uvicorn |
+| Interface | Streamlit |
+| LLM | DeepSeek-R1 via Hugging Face Inference |
+| Embeddings | `all-MiniLM-L6-v2` (sentence-transformers) |
+| Vector database | ChromaDB |
+| Orchestration | LangChain |
+| Sources | PyMuPDF, BeautifulSoup (WebBaseLoader), youtube-transcript-api |
 
----
-
-##  Getting Started
-
-### 1. Clone the Repository
+## Setup
 
 ```bash
 git clone https://github.com/tarun-tripathi/UniSum.git
-cd UniSum/MultiSourceRAG
-```
+cd UniSum
 
-### 2. Create & Activate Virtual Environment
-
-```bash
 python -m venv venv
-
-# On Mac/Linux:
-source venv/bin/activate
-
-# On Windows:
-venv\Scripts\activate
-```
-
-### 3. Install Dependencies
-
-```bash
+source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+
+cp .env_example .env              # then add your token
 ```
 
-### 4. Set Up Environment Variables
-
-```bash
-cp .env_example .env
-```
-
-Open `.env` and add your HuggingFace API token:
+Put your free [Hugging Face token](https://huggingface.co/settings/tokens) in `.env`:
 
 ```
 HUGGINGFACEHUB_API_TOKEN=your_token_here
 ```
 
-> Get your free token at: https://huggingface.co/settings/tokens
+## Run
 
-### 5. Run the Server
+Start the API (terminal 1) and the interface (terminal 2):
 
 ```bash
-python main.py
+python main.py                    # API at http://localhost:8000  (docs at /docs)
+streamlit run app.py              # interface at http://localhost:8501
 ```
 
-Server will start at: **http://localhost:8000**
+## API
 
----
+| Method | Endpoint | Body | Returns |
+|:--|:--|:--|:--|
+| `GET` | `/` | | Health message |
+| `POST` | `/upload-pdf` | form file `file` | `collection_name` |
+| `POST` | `/pdf-rag` | `collection_name`, `question` | answer |
+| `POST` | `/web-rag` | `web_url` | `collection_name` |
+| `POST` | `/youtube-rag` | `youtube_url` | `collection_name` |
+| `POST` | `/web-query` | `collection_name`, `question` | answer (used for websites and videos) |
 
-##  API Endpoints
+Example:
 
-### `GET /`
-Health check — confirms server is running.
-
-**Response:**
-```json
-{"message": "WELCOME TO MULTI-SOURCE RAG APPLICATION"}
-```
-
----
-
-### `POST /upload-pdf`
-Upload a PDF file. Returns a `collection_name` to use for querying.
-
-**Request:** `multipart/form-data`
 ```bash
-curl -X POST -F "file=@your_file.pdf" http://localhost:8000/upload-pdf
-```
-
-**Response:**
-```json
-{"message": "abc123-uuid-collection"}
-```
-
----
-
-### `POST /pdf-rag`
-Ask a question about an uploaded PDF.
-
-**Request Body:**
-```json
-{
-  "collection_name": "abc123-uuid-collection",
-  "question": "What is the main topic of this document?"
-}
-```
-
-**Response:**
-```json
-{"message": "The document is about..."}
-```
-
----
-
-### `POST /web-rag`
-Load a website into the vector store.
-
-**Request Body:**
-```json
-{
-  "web_url": "https://example.com"
-}
-```
-
-**Response:**
-```json
-{"message": "abc123-uuid-collection"}
-```
-
----
-
-### `POST /web-query`
-Ask a question about a loaded website.
-
-**Request Body:**
-```json
-{
-  "collection_name": "abc123-uuid-collection",
-  "question": "What is this website about?"
-}
-```
-
-**Response:**
-```json
-{"message": "This website is about..."}
-```
-
----
-
-##  How to Test
-
-### Option 1: Swagger UI (Easiest)
-Open in browser: **http://localhost:8000/docs**
-
-### Option 2: curl Commands
-```bash
-# Test welcome
-curl http://localhost:8000/
-
-# Load a website
-curl -X POST http://localhost:8000/web-rag \
+curl -X POST http://localhost:8000/youtube-rag \
   -H "Content-Type: application/json" \
-  -d '{"web_url": "https://python.org"}'
+  -d '{"youtube_url": "https://www.youtube.com/watch?v=VIDEO_ID"}'
 
-# Ask a question (use collection_name from above response)
 curl -X POST http://localhost:8000/web-query \
   -H "Content-Type: application/json" \
-  -d '{"collection_name": "your-id-here", "question": "What is Python?"}'
+  -d '{"collection_name": "<id from above>", "question": "What is this video about?"}'
 ```
 
-### Option 3: Postman / Insomnia
-See `MANUAL_TESTING.md` for detailed Postman steps.
+YouTube videos need captions (subtitles) available. English and Hindi captions are tried.
 
----
+## Tests
 
-##  How It Works
+The YouTube helpers have unit tests that run without a token or network:
 
-```
-User Input (PDF / URL / YouTube)
-        ↓
-  Content Extraction
-  (PyMuPDF / WebBaseLoader / YouTubeTranscriptAPI)
-        ↓
-  Text Chunking
-  (RecursiveCharacterTextSplitter — 450 tokens, 50 overlap)
-        ↓
-  Embedding Generation
-  (sentence-transformers/all-MiniLM-L6-v2)
-        ↓
-  Stored in ChromaDB Vector Store
-        ↓
-  User asks a Question
-        ↓
-  Top-K Relevant Chunks Retrieved (k=5 for PDF, k=10 for web)
-        ↓
-  Passed to DeepSeek-R1 LLM with Prompt
-        ↓
-  Accurate, Grounded Answer Returned
+```bash
+python -m unittest test_youtube_utils -v
 ```
 
----
+For the API, see [MANUAL_TESTING.md](MANUAL_TESTING.md) and the `test_api.sh` / `test_pdf.sh` scripts.
 
-##  Notes
+## Project structure
 
-- The AI **only answers from provided content** — it will return `"no"` if the answer isn't found
-- `chroma_db/` is auto-generated locally — don't delete it while server is running
-- Keep your `.env` file **private** — never push it to GitHub
-- The `uploads/` folder stores your PDFs temporarily
+```
+main.py                 FastAPI app and all endpoints
+youtube_utils.py        video-id parsing and transcript fetching
+app.py                  Streamlit interface
+requirements.txt
+.env_example            template for environment variables
+MANUAL_TESTING.md       manual API testing guide
+test_api.sh, test_pdf.sh        curl-based test scripts
+test_youtube_utils.py   unit tests
+chroma_db/, uploads/    created at runtime (git-ignored)
+```
 
----
+## Notes and limitations
 
-##  Team
+- CORS is open (`*`) for development; restrict it before any real deployment.
+- Collections are stored locally in `chroma_db/`; keep that folder while the server runs.
+- Never commit your `.env` file.
 
-| Name | Enrollment No. |
-|---|---|
-| Tarun Tripathi | 0103AL221215 |
-| Vishnu Kumar | 0103AL221229 |
-| Vatsalya Shukla | 0103AL221224 |
+## Team
 
-**Guide:** Prof. HARSH NIGAM
-**Institution:** Lakshmi Narain College of Technology, Bhopal
-**Department:** Artificial Intelligence & Machine Learning
-
----
-
-##  License
-
-This project was developed as a Major Project for B.Tech (AI & ML) — Session 2025-26.
+Tarun Tripathi, Vishnu Kumar, Vatsalya Shukla
+Guide: Prof. Harsh Nigam, Department of AI & ML, Lakshmi Narain College of Technology, Bhopal

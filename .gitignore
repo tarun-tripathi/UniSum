@@ -28,3 +28,7 @@ env.bak/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Generated at runtime
+chroma_db/
+uploads/
