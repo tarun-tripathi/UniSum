@@ -4,6 +4,10 @@ Ask questions about a **PDF, a website or a YouTube video** and get answers grou
 
 Major project for B.Tech (AI & ML), LNCT Bhopal, Session 2025-26.
 
+**Group project (team of 3):** Tarun Tripathi, Vatsalya Shukla, Vishnu Kumar.
+
+**Tarun's part:** the RAG pipeline: text chunking, embeddings, ChromaDB retrieval and grounded prompting with DeepSeek-R1.
+
 ## How it works
 
 ```
