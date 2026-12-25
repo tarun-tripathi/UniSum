@@ -1,19 +1,11 @@
-fastapi
-uvicorn
-pydantic
-langchain-community
+# Streamlit Community Cloud app dependencies
+streamlit
+supabase
+google-genai
+fastembed
 beautifulsoup4
-python-dotenv
-langchain 
-langchain-huggingface
-huggingface-hub
-chromadb
-sentence-transformers
+requests
 pymupdf
 langchain-text-splitters
-langchain-chroma
-langchain-experimental
-python-multipart
 youtube-transcript-api
-streamlit
-requests
+python-dotenv

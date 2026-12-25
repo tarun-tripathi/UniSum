@@ -1,0 +1,17 @@
+# Dependencies for the original local FastAPI + ChromaDB API (main.py)
+fastapi
+uvicorn
+pydantic
+python-dotenv
+langchain
+langchain-community
+langchain-huggingface
+huggingface-hub
+chromadb
+sentence-transformers
+pymupdf
+langchain-text-splitters
+langchain-chroma
+langchain-experimental
+python-multipart
+youtube-transcript-api
