@@ -100,9 +100,10 @@ streamlit run app.py
 
 ## Local FastAPI API
 
-The original local API can still be run separately:
+The original local API can still be run separately. Install its legacy dependencies first:
 
 ```bash
+pip install -r requirements-local.txt
 python main.py                    # API at http://localhost:8000
 ```
 
@@ -116,7 +117,8 @@ rag_core.py             Cloud RAG logic, embeddings, pgvector retrieval
 supabase/schema.sql     Database schema for the separate UniSum project
 main.py                 Original local FastAPI + ChromaDB API
 youtube_utils.py        YouTube ID parsing and transcript compatibility
-requirements.txt
+requirements.txt          Cloud app dependencies
+requirements-local.txt    Legacy FastAPI/ChromaDB dependencies
 .env_example
 MANUAL_TESTING.md       Legacy local API testing guide
 test_youtube_utils.py   YouTube helper unit tests
