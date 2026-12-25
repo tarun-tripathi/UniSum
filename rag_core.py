@@ -193,6 +193,11 @@ def _vector_literal(vector: list[float]) -> str:
     return "[" + ",".join(f"{value:.8f}" for value in vector) + "]"
 
 
+def cleanup_expired_rows(client: Client) -> None:
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+    client.table("document_chunks").delete().lt("created_at", cutoff).execute()
+
+
 def index_source(
     text: str,
     source_type: str,
@@ -216,9 +221,8 @@ def index_source(
         })
     for start in range(0, len(rows), 100):
         client.table("document_chunks").insert(rows[start:start + 100]).execute()
-    # Opportunistic cleanup: demo sources expire after 24 hours.
-    cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
-    client.table("document_chunks").delete().lt("created_at", cutoff).execute()
+    # Opportunistic cleanup runs whenever the app indexes or queries content.
+    cleanup_expired_rows(client)
     return source_id, len(chunks)
 
 
@@ -228,6 +232,7 @@ def answer_question(question: str, source_id: str, session_id: str, top_k: int =
         raise ValueError("Enter a question first.")
     query_vector = embed_texts([question])[0]
     client = get_supabase()
+    cleanup_expired_rows(client)
     result = client.rpc("match_document_chunks", {
         "query_embedding": _vector_literal(query_vector),
         "match_count": max(1, min(int(top_k), 10)),
