@@ -8,6 +8,7 @@ from rag_core import (
     extract_website_text,
     extract_youtube_text,
     get_supabase,
+    get_llm_client,
     index_source,
 )
 
@@ -83,9 +84,10 @@ with st.sidebar:
     st.caption("Multi-source retrieval-augmented question answering")
     try:
         get_supabase()
-        st.success("Supabase connection configured")
+        get_llm_client()
+        st.success("Cloud secrets are configured")
     except Exception:
-        st.warning("Supabase setup required")
+        st.warning("Supabase or Gemini secrets need setup")
     st.markdown("---")
     st.markdown("**How it works**")
     st.markdown("1. Add a PDF, public webpage or YouTube video.\n2. UniSum extracts and chunks its content.\n3. Embeddings are stored in PostgreSQL.\n4. Ask questions and receive context-grounded answers.")
