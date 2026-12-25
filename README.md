@@ -65,7 +65,7 @@ For local development, copy `.env_example` to `.env` and fill in the values. For
 SUPABASE_URL = "https://YOUR-UNISUM-PROJECT.supabase.co"
 SUPABASE_SERVICE_ROLE_KEY = "YOUR_UNISUM_SERVICE_ROLE_KEY"
 GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
-GEMINI_MODEL = "gemini-3.8-flash"
+GEMINI_MODEL = "gemini-3.1-flash-lite"
 ```
 
 Use the **service-role key from the new UniSum project only**. It is a server-side secret: never put it in browser code, commit it to Git, or share it in chat. Do not add MTSL Intel credentials here.
