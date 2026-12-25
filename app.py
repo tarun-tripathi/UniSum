@@ -248,7 +248,7 @@ with web_tab:
         question_panel("website", 10)
 
 with youtube_tab:
-    st.markdown('<div class="section-heading">Add a YouTube video</div><div class="section-subtitle">Use the video's available captions as your searchable source.</div>', unsafe_allow_html=True)
+    st.markdown("<div class='section-heading'>Add a YouTube video</div><div class='section-subtitle'>Use the video's available captions as your searchable source.</div>", unsafe_allow_html=True)
     with st.container(border=True):
         youtube_url = st.text_input("YouTube video URL", placeholder="https://www.youtube.com/watch?v=...", key="youtube_url")
         if st.button("Fetch transcript  →", key="youtube_process", type="primary"):
