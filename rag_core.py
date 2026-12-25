@@ -274,9 +274,15 @@ QUESTION:
 {question}
 
 ANSWER:"""
-    response = get_llm_client().models.generate_content(
-        model=_secret("GEMINI_MODEL") or DEFAULT_LLM_MODEL,
-        contents=prompt,
-    )
+    llm_client = get_llm_client()
+    try:
+        response = llm_client.models.generate_content(
+            model=_secret("GEMINI_MODEL") or DEFAULT_LLM_MODEL,
+            contents=prompt,
+        )
+    finally:
+        close = getattr(llm_client, "close", None)
+        if callable(close):
+            close()
     answer = (response.text or "").strip()
     return answer or "no"

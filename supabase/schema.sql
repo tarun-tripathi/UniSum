@@ -26,6 +26,10 @@ alter table public.document_chunks enable row level security;
 -- The app uses the project service-role key only on the server, in Streamlit
 -- secrets. Never expose it to browser code or commit it to GitHub.
 -- No anon/authenticated policies are intentionally created.
+-- Explicit table grants are required on Supabase projects where default
+-- privileges do not automatically grant access to service_role.
+revoke all on table public.document_chunks from anon, authenticated;
+grant select, insert, update, delete on table public.document_chunks to service_role;
 
 create or replace function public.match_document_chunks(
     query_embedding extensions.vector(384),
@@ -71,6 +75,9 @@ create table if not exists public.demo_daily_usage (
 );
 
 alter table public.demo_daily_usage enable row level security;
+
+revoke all on table public.demo_daily_usage from anon, authenticated;
+grant select, insert, update, delete on table public.demo_daily_usage to service_role;
 
 create or replace function public.consume_demo_quota(
     quota_kind text,
