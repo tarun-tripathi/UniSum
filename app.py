@@ -93,6 +93,7 @@ with st.sidebar:
     st.markdown("1. Add a PDF, public webpage or YouTube video.\n2. UniSum extracts and chunks its content.\n3. Embeddings are stored in PostgreSQL.\n4. Ask questions and receive context-grounded answers.")
     st.markdown("---")
     st.markdown("[GitHub repository](https://github.com/tarun-tripathi/UniSum)")
+    st.caption("Shared daily cap: 10 source indexes · 50 questions (UTC)")
     st.caption("Team project · LNCT Bhopal · 2025–26")
     st.markdown("---")
     if st.button("Clear my demo data", use_container_width=True):
