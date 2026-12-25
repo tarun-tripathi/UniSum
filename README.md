@@ -6,7 +6,7 @@ UniSum is a team-built B.Tech major project from LNCT Bhopal (Session 2025–26)
 **Project guide:** Prof. Harsh Nigam  
 **Tarun's documented contribution:** RAG pipeline work covering text chunking, embeddings, vector retrieval and grounded prompting.
 
-> **Project status:** The repository contains the original local FastAPI/ChromaDB implementation and a separate cloud-oriented Streamlit implementation using Supabase PostgreSQL with pgvector. The cloud deployment is being validated; see [Validation status](#validation-status) before treating it as production-ready.
+> **Project status:** Finalized as a B.Tech major project demo. The repository contains both the original local FastAPI/ChromaDB implementation and the live cloud Streamlit app using Supabase PostgreSQL with pgvector and Gemini. The public demo is intended for non-confidential sample material and is not a production service.
 
 ## Application
 
@@ -121,6 +121,7 @@ In the UniSum project's SQL Editor, run the full contents of `supabase/schema.sq
 - Creates `match_document_chunks` for similarity retrieval.
 - Creates `demo_daily_usage` and `consume_demo_quota` for shared daily demo limits.
 - Enables row-level security (RLS) without creating public or anonymous access policies.
+- Explicitly revokes `anon`/`authenticated` table access and grants `SELECT, INSERT, UPDATE, DELETE` on `public.document_chunks` and `public.demo_daily_usage` to `service_role`.
 
 ### 2. Configure secrets
 
@@ -211,12 +212,13 @@ These are demo guardrails, not a production service-level agreement.
 
 ## Validation status
 
-Passing a Python syntax check or helper unit test does not prove that cloud services work end to end. Before describing the cloud migration as fully verified, test each path on the deployed app:
+The cloud Streamlit demo (`https://unisum.streamlit.app/`) is live and working after applying the explicit `service_role` table grants in `supabase/schema.sql` and fixing the `genai.Client` request lifetime in `rag_core.py`. Note that bot-protected sites (such as LinkedIn, which returns `HTTP 999`) block automated fetches by design.
 
+Suggested smoke checks after any future redeployment or secret change:
+
+- [x] Website: fetch a public HTTPS page, index chunks in Supabase `document_chunks`, and generate a grounded Gemini answer.
 - [ ] PDF: upload, index, ask a question with a known answer, and test an out-of-context question.
-- [ ] Website: fetch a public HTTPS page, index it, and query its content.
 - [ ] YouTube: retrieve captions from a video with available captions, index, and query them.
-- [ ] Confirm vectors are written to the UniSum Supabase `document_chunks` table.
 - [ ] Confirm retrieval is filtered to the selected source and session.
 - [ ] Confirm the daily quota blocks requests after its configured cap.
 - [ ] Confirm **Clear session data** deletes the current session's rows.
