@@ -1,4 +1,4 @@
-# Cloud Streamlit deployment
+# Streamlit Community Cloud app dependencies
 streamlit
 supabase
 google-genai
@@ -8,18 +8,4 @@ requests
 pymupdf
 langchain-text-splitters
 youtube-transcript-api
-
-# Original local FastAPI + ChromaDB implementation (main.py)
-fastapi
-uvicorn
-pydantic
 python-dotenv
-langchain
-langchain-community
-langchain-huggingface
-huggingface-hub
-chromadb
-sentence-transformers
-langchain-chroma
-langchain-experimental
-python-multipart
