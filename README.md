@@ -1,65 +1,127 @@
-# UniSum: Multi-Source RAG Application
+# UniSum — Multi-Source RAG Assistant
 
-Ask questions about a **PDF, a website or a YouTube video** and get answers grounded in the supplied content. UniSum is a B.Tech major project built by a team of three at LNCT Bhopal, Session 2025–26.
+UniSum is a team-built B.Tech major project from LNCT Bhopal (Session 2025–26). It lets a user add a PDF, public webpage or YouTube transcript, then ask questions answered from the retrieved source content.
 
-**Team:** Tarun Tripathi, Vatsalya Shukla, Vishnu Kumar  
+**Team:** Tarun Tripathi · Vatsalya Shukla · Vishnu Kumar  
 **Project guide:** Prof. Harsh Nigam  
 **Tarun's documented contribution:** RAG pipeline work covering text chunking, embeddings, vector retrieval and grounded prompting.
 
-## Current architecture
+> **Project status:** The repository contains the original local FastAPI/ChromaDB implementation and a separate cloud-oriented Streamlit implementation using Supabase PostgreSQL with pgvector. The cloud deployment is being validated; see [Validation status](#validation-status) before treating it as production-ready.
 
-The repository now contains two execution paths:
+## Application
 
-### Cloud demo (Streamlit + Supabase)
+- **Public Streamlit demo:** https://unisum.streamlit.app/
+- **GitHub repository:** https://github.com/tarun-tripathi/UniSum
 
-The public Streamlit app runs the RAG workflow inside the Streamlit process. It does not call a separate `localhost:8000` API.
+Use non-confidential sample material in the public demo. Uploaded content and questions are processed by third-party hosting and AI services.
 
-```
-PDF / HTTPS webpage / YouTube captions
-                 |
-          Text extraction
-                 |
-       Chunking (450 chars, 50 overlap)
-                 |
-    all-MiniLM-L6-v2 embeddings (384-d)
-                 |
+## Architecture at a glance
+
+UniSum currently has two distinct execution paths. They share the RAG concept and embedding model, but they do not share a vector database.
+
+### Cloud application
+
+```text
+PDF / public HTTPS webpage / YouTube captions
+                     |
+              Text extraction
+                     |
+        Chunking (450 chars, 50 overlap)
+                     |
+     all-MiniLM-L6-v2 embeddings (384 dimensions)
+                     |
        Supabase PostgreSQL + pgvector
-                 |
-      Top-k relevant chunks retrieved
-                 |
-     Gemini API generates grounded answer
+                     |
+          Cosine-similarity retrieval
+                     |
+              Retrieved context
+                     |
+             Gemini API answer
 ```
 
-- **Interface and runtime:** Streamlit
-- **Vector storage:** Supabase PostgreSQL with pgvector
-- **Embeddings:** `sentence-transformers/all-MiniLM-L6-v2`, executed through FastEmbed/ONNX
-- **Generation:** Gemini API (model configurable through `GEMINI_MODEL`)
-- **Extraction:** PyMuPDF, BeautifulSoup, youtube-transcript-api
-- **Chunking:** LangChain RecursiveCharacterTextSplitter
+- **UI and application runtime:** Streamlit Community Cloud
+- **Vector database:** Supabase-hosted PostgreSQL with the pgvector extension
+- **Embeddings:** `sentence-transformers/all-MiniLM-L6-v2`, generated with FastEmbed/ONNX
+- **Vector size:** 384 dimensions
+- **Similarity:** cosine distance in pgvector
+- **Answer generation:** Google Gemini API; model configured by `GEMINI_MODEL`
+- **Extraction:** PyMuPDF (PDF), Requests + BeautifulSoup (web), YouTube Transcript API (captions)
+- **Chunking:** LangChain RecursiveCharacterTextSplitter, 450-character chunks and 50-character overlap
 
-The cloud path retains the same embedding model and 384-dimensional vectors as the original project pipeline. Retrieval uses cosine similarity in pgvector.
+The cloud path is implemented in `app.py` and `rag_core.py`. It runs the RAG workflow inside the Streamlit process; it does not make a request to a developer's `localhost:8000` server.
 
-### Original local API (FastAPI + ChromaDB)
+### Original local API
 
-`main.py` remains the original local FastAPI implementation and uses ChromaDB in the `chroma_db/` folder. It is retained for local development and comparison while the cloud deployment is being validated. The cloud Streamlit app in `app.py` does not use this local ChromaDB store.
+```text
+PDF / website / YouTube transcript
+               |
+        FastAPI endpoints
+               |
+       LangChain text splitting
+               |
+ Hugging Face sentence-transformer embeddings
+               |
+       Local ChromaDB persistence
+               |
+      Similarity retrieval + context
+               |
+       DeepSeek-R1 via HF endpoint
+```
+
+- **API:** FastAPI, served locally with Uvicorn
+- **Vector store:** open-source ChromaDB, persisted in `chroma_db/`
+- **Embeddings:** Hugging Face `sentence-transformers/all-MiniLM-L6-v2`
+- **Generation:** DeepSeek-R1 through Hugging Face Inference Endpoint integration
+- **Entry point:** `main.py`
+
+The original local implementation is retained as a separate learning/development path. It is not the database backend used by the cloud Streamlit app.
+
+## Why PostgreSQL + pgvector for the cloud version?
+
+The project originally used a local ChromaDB persistence directory. A local folder on a developer's laptop is not a suitable shared persistence layer for a public cloud app: the hosted app needs a database reachable independently of that laptop.
+
+For the cloud version, we selected Supabase-managed PostgreSQL with pgvector because it provides a hosted relational database and vector similarity search in one service. This is a deployment and operations choice—not a claim that open-source ChromaDB has been discontinued.
+
+**ChromaDB clarification:** Chroma's hosted product, Chroma Cloud, has a separate wind-down. Chroma's official notice says the hosted service's writes ended on 7 December 2026 and reads ended on 22 December 2026. The open-source ChromaDB project remains available under Apache 2.0 and is not the service being wound down. See [Chroma's wind-down notice](https://www.trychroma.com/cloud-wind-down/) and [ChromaDB project page](https://www.trychroma.com/products/chromadb).
+
+## Repository layout
+
+```text
+app.py                       Cloud Streamlit interface
+rag_core.py                  Cloud extraction, embeddings, pgvector retrieval and Gemini calls
+supabase/schema.sql          Schema for the separate UniSum Supabase project
+main.py                      Original local FastAPI + ChromaDB API
+youtube_utils.py             YouTube URL parsing and transcript compatibility
+requirements.txt             Cloud app dependencies
+requirements-local.txt       Original local API dependencies
+.env_example                 Environment-variable template (contains placeholders only)
+secrets.example.toml         Streamlit secrets template (contains placeholders only)
+docs/ARCHITECTURE.md         Architecture, data flow and security boundaries
+docs/CLOUD_DEPLOYMENT.md     Supabase and Streamlit deployment instructions
+MANUAL_TESTING.md            Original local API manual testing guide
+test_youtube_utils.py        YouTube helper unit tests
+```
 
 ## Cloud setup
 
 ### 1. Create a separate Supabase project
 
-Create a new project named **UniSum** in your Supabase account. Do not use the MTSL Intel project or its database.
+Create a new Supabase project for **UniSum**. Do not use the MTSL Intel database or credentials.
 
-Open the SQL Editor in the new UniSum project and run the complete script:
+In the UniSum project's SQL Editor, run the full contents of `supabase/schema.sql`. The script:
 
-`supabase/schema.sql`
-
-It enables pgvector, creates the `document_chunks` table, adds the vector index and defines the similarity-search function. The table has row-level security enabled and no public/anonymous access policies.
+- Enables the pgvector extension in the `extensions` schema.
+- Creates `public.document_chunks` with 384-dimensional embeddings.
+- Adds an HNSW cosine-similarity index and a session/source lookup index.
+- Creates `match_document_chunks` for similarity retrieval.
+- Creates `demo_daily_usage` and `consume_demo_quota` for shared daily demo limits.
+- Enables row-level security (RLS) without creating public or anonymous access policies.
 
 ### 2. Configure secrets
 
-Create a Gemini API key in Google AI Studio and check the model and quota available to your account. Free-tier eligibility and quotas are account/project-specific and can change.
+Create a Gemini API key using Google AI Studio and verify the selected model and quota available to your account. Availability, rate limits and data-use terms can change.
 
-For local development, copy `.env_example` to `.env` and fill in the values. For Streamlit Community Cloud, add the same values under **App → Settings → Secrets**:
+For local cloud-path development, copy `.env_example` to `.env` and replace the placeholders. For Streamlit Community Cloud, add these values under **App → Settings → Secrets**:
 
 ```toml
 SUPABASE_URL = "https://YOUR-UNISUM-PROJECT.supabase.co"
@@ -68,9 +130,9 @@ GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
 GEMINI_MODEL = "gemini-3.1-flash-lite"
 ```
 
-Use the **service-role key from the new UniSum project only**. It is a server-side secret: never put it in browser code, commit it to Git, or share it in chat. Do not add MTSL Intel credentials here.
+Use the service-role key from the UniSum Supabase project only. It is a server-side secret and must never be committed to Git, exposed in browser code, or pasted into public issues or chat. Do not use MTSL Intel credentials.
 
-### 3. Run the Streamlit app
+### 3. Run the cloud Streamlit app locally
 
 ```bash
 python -m venv .venv
@@ -79,60 +141,101 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-### 4. Deploy to Streamlit Community Cloud
+The cloud RAG path requires the Supabase schema and the four settings above.
 
-- Create a new Streamlit Community Cloud app from this repository.
-- Select branch `main` after the deployment PR is reviewed and merged.
-- Set the app entrypoint to `app.py`.
-- Add the four secrets shown above in the app settings.
-- The free hosting tier can sleep after inactivity and cold starts may take time. Free-tier hosting is not guaranteed 24/7 uptime.
+### 4. Deploy with Streamlit Community Cloud
 
-## Demo limits and safety
+1. Connect the GitHub repository to Streamlit Community Cloud.
+2. Select the reviewed deployment branch/commit and set the entrypoint to `app.py`.
+3. Add the secrets shown above in the app settings.
+4. Redeploy after changing dependencies, secrets or application code.
 
-- PDF: maximum 10 MB and 100 pages; selectable text is required (OCR is not included).
-- Web: public HTTPS HTML pages only; 5 MB response limit. Login-protected and JavaScript-heavy pages may not work.
-- YouTube: captions must be available in English or Hindi.
-- Each source is limited to 1,000 chunks. The public demo has a shared cap of 10 source-indexing jobs and 50 questions per UTC day to protect the free-tier quota.
-- Retrieval is scoped by a random Streamlit session ID and source ID.
-- Old chunks are cleaned opportunistically when the app is used; this is **not** a guaranteed 24-hour deletion schedule. Use **Clear my demo data** in the sidebar to delete the current session's rows.
-- This is a public demonstration, not a production multi-tenant service. Do not upload confidential, personal, regulated or sensitive documents.
-- Gemini API free-tier availability and quotas are not guaranteed. The app does not automatically switch to paid usage.
+The free hosting tier may sleep after inactivity and cold starts can take time. Free services do not guarantee continuous 24/7 availability. Supabase and Gemini limits also depend on their current plans and account quotas.
 
-## Local FastAPI API
+Full steps and operational caveats: [Cloud deployment guide](docs/CLOUD_DEPLOYMENT.md).
 
-The original local API can still be run separately. Install its legacy dependencies first:
+## Original local API setup
+
+The legacy FastAPI/ChromaDB path is separate from the Streamlit cloud path.
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements-local.txt
-python main.py                    # API at http://localhost:8000
 ```
 
-Open `http://localhost:8000/docs` for the local Swagger UI. The legacy API uses the Hugging Face token in `.env_example` and persists vectors in local ChromaDB. Its API test instructions are in [MANUAL_TESTING.md](MANUAL_TESTING.md).
+Add `HUGGINGFACEHUB_API_TOKEN` to your local `.env` file, then start the API:
 
-## Project structure
+```bash
+python main.py
+```
 
-```
-app.py                  Cloud-ready Streamlit interface
-rag_core.py             Cloud RAG logic, embeddings, pgvector retrieval
-supabase/schema.sql     Database schema for the separate UniSum project
-main.py                 Original local FastAPI + ChromaDB API
-youtube_utils.py        YouTube ID parsing and transcript compatibility
-requirements.txt          Cloud app dependencies
-requirements-local.txt    Legacy FastAPI/ChromaDB dependencies
-.env_example
-MANUAL_TESTING.md       Legacy local API testing guide
-test_youtube_utils.py   YouTube helper unit tests
-```
+- API root: http://localhost:8000/
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+
+See [MANUAL_TESTING.md](MANUAL_TESTING.md) for the legacy API test examples.
+
+## Demo limits and known limitations
+
+The cloud demo currently applies these application-level limits:
+
+| Area | Current limit / behaviour |
+|---|---|
+| PDF | 10 MB maximum; 100 pages maximum |
+| PDF text | Selectable text only; OCR for scanned PDFs is not implemented |
+| Webpage | Public HTTPS HTML only; 5 MB response limit |
+| Webpage compatibility | Login-protected and JavaScript-heavy pages may not work |
+| YouTube | Captions/transcript must be available |
+| Chunking | 450-character chunks, 50-character overlap |
+| Source size | Up to 1,000 chunks per source |
+| Shared daily quota | 10 source-indexing jobs and 50 questions per UTC day |
+| Retrieval | Up to 10 chunks per query, filtered by session ID and source ID |
+| Data cleanup | Expired chunks are cleaned opportunistically during indexing/query activity; there is no guaranteed scheduled deletion |
+| Session clearing | The sidebar's **Clear session data** action deletes rows for the current session ID |
+
+These are demo guardrails, not a production service-level agreement.
+
+### Security and privacy boundaries
+
+- The Streamlit server uses the Supabase service-role key. Service-role access bypasses RLS, so the application code—not RLS alone—must enforce the session/source filters.
+- The session UUID is an application-level demo boundary, not user authentication or a hardened multi-tenant authorization system.
+- Do not upload confidential, personal, regulated or sensitive material.
+- Uploaded text and prompts are processed by the selected hosting and AI providers. Review their current privacy and data-use terms before using the app with real data.
+- Website fetching accepts public HTTPS URLs and checks resolved addresses/redirects, but this should not be treated as a fully hardened general-purpose web crawler or a security guarantee.
+
+## Validation status
+
+Passing a Python syntax check or helper unit test does not prove that cloud services work end to end. Before describing the cloud migration as fully verified, test each path on the deployed app:
+
+- [ ] PDF: upload, index, ask a question with a known answer, and test an out-of-context question.
+- [ ] Website: fetch a public HTTPS page, index it, and query its content.
+- [ ] YouTube: retrieve captions from a video with available captions, index, and query them.
+- [ ] Confirm vectors are written to the UniSum Supabase `document_chunks` table.
+- [ ] Confirm retrieval is filtered to the selected source and session.
+- [ ] Confirm the daily quota blocks requests after its configured cap.
+- [ ] Confirm **Clear session data** deletes the current session's rows.
+- [ ] Test app wake-up/cold-start behaviour after inactivity.
+- [ ] Confirm secrets are configured only in Streamlit settings and are not present in Git history.
 
 ## Tests
 
-The YouTube helpers have unit tests that run without API tokens:
+Run the YouTube helper unit tests:
 
 ```bash
 python -m unittest test_youtube_utils -v
 ```
 
+Run Python syntax compilation:
+
+```bash
+python -m compileall -q app.py rag_core.py main.py youtube_utils.py
+```
+
+These checks do not replace the cloud end-to-end checklist above.
+
 ## Team
 
-Tarun Tripathi, Vatsalya Shukla, Vishnu Kumar  
-Guide: Prof. Harsh Nigam, Department of AI & ML, Lakshmi Narain College of Technology, Bhopal
+Tarun Tripathi · Vatsalya Shukla · Vishnu Kumar  
+Project guide: Prof. Harsh Nigam  
+Department of AI & ML, Lakshmi Narain College of Technology, Bhopal
