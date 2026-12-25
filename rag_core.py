@@ -35,6 +35,8 @@ MAX_SOURCE_CHARS = 500_000
 MAX_WEB_BYTES = 5 * 1024 * 1024
 MAX_CHUNKS = 1_000
 MAX_CONTEXT_CHARS = 12_000
+MAX_INDEXES_PER_DAY = 10
+MAX_QUESTIONS_PER_DAY = 50
 DEFAULT_LLM_MODEL = "gemini-3.1-flash-lite"
 
 
@@ -201,16 +203,28 @@ def cleanup_expired_rows(client: Client) -> None:
     client.table("document_chunks").delete().lt("created_at", cutoff).execute()
 
 
+def consume_daily_quota(client: Client, quota_kind: str, daily_limit: int) -> None:
+    result = client.rpc("consume_demo_quota", {
+        "quota_kind": quota_kind,
+        "daily_limit": daily_limit,
+    }).execute()
+    if result.data is not True:
+        raise RuntimeError(
+            "The shared free-demo daily limit has been reached. Please try again tomorrow."
+        )
+
+
 def index_source(
     text: str,
     source_type: str,
     source_label: str,
     session_id: str,
 ) -> tuple[str, int]:
+    client = get_supabase()
+    consume_daily_quota(client, "index", MAX_INDEXES_PER_DAY)
     chunks = split_text(text)
     vectors = embed_texts(chunks)
     source_id = str(uuid.uuid4())
-    client = get_supabase()
     rows = []
     for chunk, vector in zip(chunks, vectors):
         rows.append({
@@ -233,8 +247,9 @@ def answer_question(question: str, source_id: str, session_id: str, top_k: int =
     question = question.strip()
     if not question:
         raise ValueError("Enter a question first.")
-    query_vector = embed_texts([question])[0]
     client = get_supabase()
+    consume_daily_quota(client, "question", MAX_QUESTIONS_PER_DAY)
+    query_vector = embed_texts([question])[0]
     cleanup_expired_rows(client)
     result = client.rpc("match_document_chunks", {
         "query_embedding": _vector_literal(query_vector),
