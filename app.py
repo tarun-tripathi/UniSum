@@ -112,8 +112,8 @@ st.markdown("""
 
 st.info(
     "Public demo notice: use non-confidential material only. Uploaded text and questions "
-    "are processed by third-party hosting and AI services. Demo source data is designed "
-    "to expire after 24 hours; use the sidebar control to clear your current session."
+    "are processed by third-party hosting and AI services. Old chunks are cleaned opportunistically when the app is used; this is not a guaranteed deletion schedule. "
+    "Use the sidebar control to clear your current session."
 )
 
 pdf_tab, web_tab, youtube_tab = st.tabs(["📄 PDF", "🌐 Website", "▶ YouTube"])
