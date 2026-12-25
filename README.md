@@ -92,7 +92,7 @@ streamlit run app.py
 - PDF: maximum 10 MB and 100 pages; selectable text is required (OCR is not included).
 - Web: public HTTPS HTML pages only; 5 MB response limit. Login-protected and JavaScript-heavy pages may not work.
 - YouTube: captions must be available in English or Hindi.
-- Each source is limited to 1,000 chunks.
+- Each source is limited to 1,000 chunks. The public demo has a shared cap of 10 source-indexing jobs and 50 questions per UTC day to protect the free-tier quota.
 - Retrieval is scoped by a random Streamlit session ID and source ID.
 - Old chunks are cleaned opportunistically when the app is used; this is **not** a guaranteed 24-hour deletion schedule. Use **Clear my demo data** in the sidebar to delete the current session's rows.
 - This is a public demonstration, not a production multi-tenant service. Do not upload confidential, personal, regulated or sensitive documents.
