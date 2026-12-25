@@ -32,7 +32,7 @@ MAX_SOURCE_CHARS = 500_000
 MAX_WEB_BYTES = 5 * 1024 * 1024
 MAX_CHUNKS = 1_000
 MAX_CONTEXT_CHARS = 12_000
-LLM_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+DEFAULT_LLM_MODEL = "gemini-3.1-flash-lite"
 
 
 def _secret(name: str) -> str | None:
@@ -257,7 +257,7 @@ QUESTION:
 
 ANSWER:"""
     response = get_llm_client().models.generate_content(
-        model=LLM_MODEL,
+        model=_secret("GEMINI_MODEL") or DEFAULT_LLM_MODEL,
         contents=prompt,
     )
     answer = (response.text or "").strip()
