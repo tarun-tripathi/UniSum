@@ -1,19 +1,25 @@
+# Cloud Streamlit deployment
+streamlit
+supabase
+google-genai
+fastembed
+beautifulsoup4
+requests
+pymupdf
+langchain-text-splitters
+youtube-transcript-api
+
+# Original local FastAPI + ChromaDB implementation (main.py)
 fastapi
 uvicorn
 pydantic
-langchain-community
-beautifulsoup4
 python-dotenv
-langchain 
+langchain
+langchain-community
 langchain-huggingface
 huggingface-hub
 chromadb
 sentence-transformers
-pymupdf
-langchain-text-splitters
 langchain-chroma
 langchain-experimental
 python-multipart
-youtube-transcript-api
-streamlit
-requests
