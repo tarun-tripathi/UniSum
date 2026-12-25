@@ -220,9 +220,9 @@ def index_source(
     source_label: str,
     session_id: str,
 ) -> tuple[str, int]:
+    chunks = split_text(text)
     client = get_supabase()
     consume_daily_quota(client, "index", MAX_INDEXES_PER_DAY)
-    chunks = split_text(text)
     vectors = embed_texts(chunks)
     source_id = str(uuid.uuid4())
     rows = []
