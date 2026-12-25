@@ -61,3 +61,55 @@ revoke all on function public.match_document_chunks(
 grant execute on function public.match_document_chunks(
     extensions.vector, integer, uuid, uuid
 ) to service_role;
+
+
+-- Shared daily caps keep the public demo within free-tier quotas.
+create table if not exists public.demo_daily_usage (
+    usage_date date primary key,
+    index_count integer not null default 0 check (index_count >= 0),
+    question_count integer not null default 0 check (question_count >= 0)
+);
+
+alter table public.demo_daily_usage enable row level security;
+
+create or replace function public.consume_demo_quota(
+    quota_kind text,
+    daily_limit integer
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    utc_today date := (now() at time zone 'UTC')::date;
+    allowed boolean := false;
+begin
+    if quota_kind not in ('index', 'question') or daily_limit < 1 then
+        return false;
+    end if;
+
+    insert into public.demo_daily_usage (usage_date)
+    values (utc_today)
+    on conflict (usage_date) do nothing;
+
+    if quota_kind = 'index' then
+        update public.demo_daily_usage
+        set index_count = index_count + 1
+        where usage_date = utc_today and index_count < daily_limit
+        returning true into allowed;
+    else
+        update public.demo_daily_usage
+        set question_count = question_count + 1
+        where usage_date = utc_today and question_count < daily_limit
+        returning true into allowed;
+    end if;
+
+    return coalesce(allowed, false);
+end;
+$$;
+
+revoke all on function public.consume_demo_quota(text, integer)
+    from public, anon, authenticated;
+grant execute on function public.consume_demo_quota(text, integer)
+    to service_role;
