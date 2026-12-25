@@ -11,9 +11,10 @@ UniSum is a team-built B.Tech major project from LNCT Bhopal (Session 2025–26)
 ## Application
 
 - **Public Streamlit demo:** https://unisum.streamlit.app/
+- **Project showcase:** https://tarun-tripathi.github.io/UniSum/
 - **GitHub repository:** https://github.com/tarun-tripathi/UniSum
 
-Use non-confidential sample material in the public demo. Uploaded content and questions are processed by third-party hosting and AI services.
+Use non-confidential sample material in the public demo. Uploaded content and questions are processed by third-party hosting and AI services. The hosted Streamlit demo deploys from `deployment/cloud-demo` (UI files synced from `main`), and GitHub Pages serves `docs/` from `main`.
 
 ## Architecture at a glance
 
@@ -88,6 +89,7 @@ For the cloud version, we selected Supabase-managed PostgreSQL with pgvector bec
 
 ```text
 app.py                       Cloud Streamlit interface
+.streamlit/config.toml       Streamlit light-mode theme config
 rag_core.py                  Cloud extraction, embeddings, pgvector retrieval and Gemini calls
 supabase/schema.sql          Schema for the separate UniSum Supabase project
 main.py                      Original local FastAPI + ChromaDB API
@@ -96,6 +98,9 @@ requirements.txt             Cloud app dependencies
 requirements-local.txt       Original local API dependencies
 .env_example                 Environment-variable template (contains placeholders only)
 secrets.example.toml         Streamlit secrets template (contains placeholders only)
+docs/index.html              Project showcase site (GitHub Pages)
+docs/styles.css              Showcase stylesheet (light workspace theme)
+docs/script.js               Showcase interactive preview and navigation logic
 docs/ARCHITECTURE.md         Architecture, data flow and security boundaries
 docs/CLOUD_DEPLOYMENT.md     Supabase and Streamlit deployment instructions
 MANUAL_TESTING.md            Original local API manual testing guide
