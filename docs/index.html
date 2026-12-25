@@ -3,185 +3,393 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090a12">
-  <meta name="description" content="UniSum is a multi-source Retrieval-Augmented Generation application. Ask questions about PDFs, websites and YouTube videos, with answers grounded in source content.">
-  <title>UniSum — Your content, one conversation</title>
+  <meta name="theme-color" content="#FAFAFA">
+  <meta name="description" content="UniSum is a multi-source Retrieval-Augmented Generation workspace. Ask grounded questions across PDFs, public webpages, and YouTube transcripts.">
+  <title>UniSum — Multi-Source RAG Research Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
 <body>
-  <div class="ambient ambient-one" aria-hidden="true"></div>
-  <div class="ambient ambient-two" aria-hidden="true"></div>
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="UniSum home">
-      <span class="brand-mark"><span></span><span></span><span></span></span>
-      <span>Uni<span class="brand-accent">Sum</span></span>
-    </a>
-    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
-      <span></span><span></span>
-    </button>
-    <nav class="main-nav" aria-label="Main navigation">
-      <a href="#features">Capabilities</a>
-      <a href="#workflow">How it works</a>
-      <a href="#technology">Technology</a>
-      <a href="#team">Project team</a>
-    </nav>
-    <a class="header-link" href="https://github.com/tarun-tripathi/UniSum" target="_blank" rel="noreferrer">
-      <span>View source</span><span aria-hidden="true">↗</span>
-    </a>
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="UniSum home">
+        <span class="brand-logo" aria-hidden="true">U</span>
+        <span class="brand-name">UniSum</span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Primary navigation">
+        <a href="#capabilities">Capabilities</a>
+        <a href="#pipeline">How it works</a>
+        <a href="#stack">Stack</a>
+        <a href="#team">Team</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="nav-gh" href="https://github.com/tarun-tripathi/UniSum" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="https://unisum.streamlit.app/" target="_blank" rel="noreferrer">
+          Open app <span aria-hidden="true">↗</span>
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
   </header>
 
   <main id="top">
-    <section class="hero section-shell">
-      <div class="hero-copy reveal">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> MULTI-SOURCE AI KNOWLEDGE ASSISTANT</div>
-        <h1>Your content.<br><span class="gradient-text">One conversation.</span></h1>
-        <p class="hero-description">Ask questions about documents, websites and YouTube videos. UniSum retrieves relevant information from your source and uses it to generate focused answers.</p>
+    <!-- Hero -->
+    <section class="hero container">
+      <div class="hero-copy">
+        <h1>One workspace for your PDFs, webpages, and videos.</h1>
+        <p class="hero-lead">
+          UniSum extracts text, indexes semantic chunks in PostgreSQL with pgvector, and answers your questions strictly from the material you provide.
+        </p>
         <div class="hero-actions">
-          <a class="button button-primary" href="#workflow">Explore how it works <span aria-hidden="true">↓</span></a>
-          <a class="button button-secondary" href="https://github.com/tarun-tripathi/UniSum" target="_blank" rel="noreferrer">Explore on GitHub <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-primary" href="https://unisum.streamlit.app/" target="_blank" rel="noreferrer">
+            Launch live demo <span aria-hidden="true">↗</span>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/tarun-tripathi/UniSum" target="_blank" rel="noreferrer">
+            View source on GitHub
+          </a>
         </div>
-        <div class="hero-note"><span class="status-pulse"></span> Project showcase · Live demo deployment in progress</div>
+        <p class="hero-meta">
+          Public demo available on Streamlit Community Cloud · B.Tech Major Project, LNCT Bhopal (2025–26)
+        </p>
       </div>
 
-      <div class="hero-visual reveal" aria-label="Illustration of UniSum's three content sources flowing into a question-answering interface">
-        <div class="visual-orbit orbit-a"></div>
-        <div class="visual-orbit orbit-b"></div>
-        <div class="source-card source-pdf"><span class="source-icon pdf-icon">PDF</span><span><b>Documents</b><small>PDF files</small></span><span class="source-check">↗</span></div>
-        <div class="source-card source-web"><span class="source-icon web-icon">◎</span><span><b>Web pages</b><small>Website URLs</small></span><span class="source-check">↗</span></div>
-        <div class="source-card source-video"><span class="source-icon video-icon">▶</span><span><b>Video captions</b><small>YouTube transcripts</small></span><span class="source-check">↗</span></div>
-        <div class="connector-line line-one"></div><div class="connector-line line-two"></div><div class="connector-line line-three"></div>
-        <div class="ai-core"><div class="core-symbol"><span></span><span></span><span></span><span></span></div><b>UniSum</b><small>RETRIEVE · UNDERSTAND · ANSWER</small></div>
-        <div class="answer-preview">
-          <div class="answer-top"><span class="answer-dot"></span><span class="answer-dot"></span><span class="answer-dot"></span><small>ASK YOUR SOURCES</small></div>
-          <div class="question-line">What are the key takeaways?</div>
-          <div class="answer-line answer-line-long"></div><div class="answer-line answer-line-mid"></div>
-          <div class="answer-tag"><span>✦</span> Grounded response</div>
-        </div>
-      </div>
-      <div class="hero-scroll"><span></span> SCROLL TO EXPLORE</div>
-    </section>
-
-    <section class="trust-strip section-shell reveal" aria-label="Project characteristics">
-      <div><span class="strip-number">03</span><span class="strip-label">Content sources</span></div>
-      <div><span class="strip-number">RAG</span><span class="strip-label">Retrieval approach</span></div>
-      <div><span class="strip-number">Q&amp;A</span><span class="strip-label">Question answering</span></div>
-      <div><span class="strip-number">2025–26</span><span class="strip-label">Academic project</span></div>
-    </section>
-
-    <section class="section-shell content-section" id="features">
-      <div class="section-heading reveal">
-        <div class="eyebrow">ONE WORKSPACE, THREE SOURCES</div>
-        <h2>Bring your information.<br><span class="muted-gradient">Ask what matters.</span></h2>
-        <p>UniSum supports three ways to provide source material. Choose the content you want to understand, then ask questions in natural language.</p>
-      </div>
-      <div class="feature-grid">
-        <article class="feature-card reveal">
-          <div class="feature-top"><span class="feature-icon feature-pdf">▤</span><span class="feature-index">01 / PDF</span></div>
-          <h3>Ask your documents</h3>
-          <p>Upload a PDF and query its extracted text. Useful for exploring reports, notes and reading material.</p>
-          <div class="feature-foot"><span class="mini-dot"></span> PDF text extraction · PyMuPDF</div>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-top"><span class="feature-icon feature-web">⌘</span><span class="feature-index">02 / WEB</span></div>
-          <h3>Explore a website</h3>
-          <p>Provide a website URL to extract page content and ask questions based on the indexed text.</p>
-          <div class="feature-foot"><span class="mini-dot"></span> Web content loading · WebBaseLoader</div>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-top"><span class="feature-icon feature-video">▶</span><span class="feature-index">03 / YOUTUBE</span></div>
-          <h3>Understand a video</h3>
-          <p>Use a YouTube video with available captions. UniSum extracts its transcript for question answering.</p>
-          <div class="feature-foot"><span class="mini-dot"></span> Transcript extraction · YouTube Transcript API</div>
-        </article>
-      </div>
-    </section>
-
-    <section class="workflow-section" id="workflow">
-      <div class="section-shell content-section">
-        <div class="section-heading reveal">
-          <div class="eyebrow">UNDER THE HOOD</div>
-          <h2>From raw content<br>to <span class="gradient-text">grounded answers.</span></h2>
-          <p>UniSum follows a Retrieval-Augmented Generation workflow: it prepares source content, finds relevant chunks for a question, and passes that context to the language model.</p>
-        </div>
-        <div class="pipeline reveal">
-          <div class="pipeline-step"><span class="step-number">01</span><div class="step-icon">⇧</div><h3>Source input</h3><p>PDF · Website · YouTube</p></div>
-          <div class="pipeline-arrow">→</div>
-          <div class="pipeline-step"><span class="step-number">02</span><div class="step-icon">▤</div><h3>Extraction</h3><p>Text and transcript loading</p></div>
-          <div class="pipeline-arrow">→</div>
-          <div class="pipeline-step"><span class="step-number">03</span><div class="step-icon">▦</div><h3>Chunking</h3><p>450 characters · 50 overlap</p></div>
-          <div class="pipeline-arrow">→</div>
-          <div class="pipeline-step"><span class="step-number">04</span><div class="step-icon">⌘</div><h3>Embeddings</h3><p>all-MiniLM-L6-v2</p></div>
-          <div class="pipeline-arrow">→</div>
-          <div class="pipeline-step"><span class="step-number">05</span><div class="step-icon">◈</div><h3>Retrieval</h3><p>ChromaDB similarity search</p></div>
-          <div class="pipeline-arrow">→</div>
-          <div class="pipeline-step pipeline-final"><span class="step-number">06</span><div class="step-icon">✦</div><h3>Answer</h3><p>DeepSeek-R1 with context</p></div>
-        </div>
-        <div class="workflow-note"><span>✦</span><p><b>Grounding principle</b> The prompt instructs the model to answer using retrieved context only, and to return “no” when the answer is not present in that context.</p></div>
-      </div>
-    </section>
-
-    <section class="section-shell content-section" id="technology">
-      <div class="tech-layout">
-        <div class="section-heading reveal">
-          <div class="eyebrow">BUILT WITH</div>
-          <h2>A practical<br><span class="muted-gradient">RAG technology stack.</span></h2>
-          <p>The implementation combines a Python API, a Streamlit interface, document and transcript loaders, vector search and language-model inference.</p>
-          <a class="text-link" href="https://github.com/tarun-tripathi/UniSum" target="_blank" rel="noreferrer">Inspect the implementation <span>↗</span></a>
-        </div>
-        <div class="tech-panel reveal">
-          <div class="tech-row"><span class="tech-category">API &amp; interface</span><div class="tech-pills"><span>FastAPI</span><span>Uvicorn</span><span>Streamlit</span></div></div>
-          <div class="tech-row"><span class="tech-category">RAG &amp; orchestration</span><div class="tech-pills"><span>LangChain</span><span>ChromaDB</span></div></div>
-          <div class="tech-row"><span class="tech-category">Embeddings &amp; LLM</span><div class="tech-pills"><span>Sentence Transformers</span><span>Hugging Face</span><span>DeepSeek-R1</span></div></div>
-          <div class="tech-row"><span class="tech-category">Content extraction</span><div class="tech-pills"><span>PyMuPDF</span><span>WebBaseLoader</span><span>BeautifulSoup</span><span>YouTube Transcript API</span></div></div>
-          <div class="tech-foot"><span class="tech-foot-icon">⌘</span><span>Python-based application · Source code and setup instructions on GitHub</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="contribution-section" id="team">
-      <div class="section-shell content-section">
-        <div class="section-heading reveal">
-          <div class="eyebrow">THE PEOPLE BEHIND THE PROJECT</div>
-          <h2>Built as a <span class="gradient-text">team project.</span></h2>
-          <p>UniSum was developed as a three-member B.Tech major project in AI &amp; ML at LNCT Bhopal, during the 2025–26 session.</p>
-        </div>
-        <div class="team-layout reveal">
-          <div class="contribution-card">
-            <div class="contribution-label">TARUN'S CONTRIBUTION</div>
-            <h3>RAG pipeline</h3>
-            <p>Worked on the retrieval-augmented generation pipeline, including text chunking, embeddings, ChromaDB retrieval and grounded prompting with DeepSeek-R1.</p>
-            <div class="contribution-tags"><span>Chunking</span><span>Embeddings</span><span>Vector retrieval</span><span>Prompting</span></div>
+      <!-- Interactive Workspace Preview -->
+      <div class="preview-frame reveal" aria-label="Interactive preview of the UniSum workspace">
+        <div class="preview-chrome">
+          <div class="window-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
           </div>
-          <div class="team-card">
-            <div class="team-card-heading">PROJECT TEAM</div>
-            <div class="team-member"><span class="member-avatar">TT</span><span><b>Tarun Tripathi</b><small>RAG pipeline</small></span></div>
-            <div class="team-member"><span class="member-avatar">VS</span><span><b>Vatsalya Shukla</b><small>Project team</small></span></div>
-            <div class="team-member"><span class="member-avatar">VK</span><span><b>Vishnu Kumar</b><small>Project team</small></span></div>
-            <div class="guide-line"><span>PROJECT GUIDE</span><b>Prof. Harsh Nigam</b><small>Department of AI &amp; ML · LNCT Bhopal</small></div>
+          <div class="preview-url">unisum.streamlit.app</div>
+          <div class="preview-status"><span class="dot-ok"></span> Ready</div>
+        </div>
+
+        <div class="preview-body">
+          <aside class="preview-sidebar" aria-hidden="true">
+            <div class="ps-brand">
+              <span class="ps-logo">U</span>
+              <span>UniSum</span>
+            </div>
+            <div class="ps-label">Session sources</div>
+            <div class="ps-item active" data-preview-item="pdf">
+              <span class="ps-type">PDF</span>
+              <span class="ps-chunks">42 chunks</span>
+              <div class="ps-name">attention_notes.pdf</div>
+            </div>
+            <div class="ps-item" data-preview-item="web">
+              <span class="ps-type">WEB</span>
+              <span class="ps-chunks">18 chunks</span>
+              <div class="ps-name">pgvector docs</div>
+            </div>
+            <div class="ps-item" data-preview-item="youtube">
+              <span class="ps-type">YT</span>
+              <span class="ps-chunks">29 chunks</span>
+              <div class="ps-name">RAG architecture talk</div>
+            </div>
+          </aside>
+
+          <div class="preview-main">
+            <div class="preview-tabs" role="tablist" aria-label="Preview source type">
+              <button class="preview-tab is-active" role="tab" aria-selected="true" data-tab="pdf" id="tab-pdf">PDF Document</button>
+              <button class="preview-tab" role="tab" aria-selected="false" data-tab="web" id="tab-web">Website</button>
+              <button class="preview-tab" role="tab" aria-selected="false" data-tab="youtube" id="tab-youtube">YouTube Video</button>
+            </div>
+
+            <div class="preview-panel is-active" role="tabpanel" aria-labelledby="tab-pdf" data-panel="pdf">
+              <div class="chip">attention_notes.pdf <span class="mono">42 chunks</span></div>
+              <div class="qa-q">Why does the paper replace recurrence with self-attention?</div>
+              <div class="qa-tag">Grounded answer</div>
+              <p class="qa-a">
+                Self-attention eliminates sequential step-by-step computation across token positions, enabling full parallelization during training and reducing the maximum path length between long-range dependencies to a constant number of operations.
+              </p>
+              <div class="qa-input-mock">Ask a question about this document... <span>Ask →</span></div>
+            </div>
+
+            <div class="preview-panel" role="tabpanel" aria-labelledby="tab-web" data-panel="web" hidden>
+              <div class="chip">https://github.com/pgvector/pgvector <span class="mono">18 chunks</span></div>
+              <div class="qa-q">Which distance operators are supported for cosine search?</div>
+              <div class="qa-tag">Grounded answer</div>
+              <p class="qa-a">
+                Use the <code>&lt;=&gt;</code> operator for cosine distance with HNSW or IVFFlat indexes. UniSum orders retrieved chunks by lowest cosine distance filtered to your current session and source ID.
+              </p>
+              <div class="qa-input-mock">Ask a question about this webpage... <span>Ask →</span></div>
+            </div>
+
+            <div class="preview-panel" role="tabpanel" aria-labelledby="tab-youtube" data-panel="youtube" hidden>
+              <div class="chip">youtube.com/watch?v=... <span class="mono">29 chunks</span></div>
+              <div class="qa-q">How does chunk overlap help retrieval quality?</div>
+              <div class="qa-tag">Grounded answer</div>
+              <p class="qa-a">
+                A 50-character overlap keeps sentences and context that sit near chunk boundaries intact across adjacent vectors, lowering the chance that a key fact gets split out of the retrieved passage.
+              </p>
+              <div class="qa-input-mock">Ask a question about this video... <span>Ask →</span></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="cta-section section-shell reveal">
-      <div class="cta-glow"></div>
-      <div class="eyebrow">EXPLORE THE PROJECT</div>
-      <h2>Curious about what’s<br><span class="gradient-text">behind UniSum?</span></h2>
-      <p>Explore the source code, project structure, setup instructions and testing notes in the GitHub repository.</p>
-      <a class="button button-primary" href="https://github.com/tarun-tripathi/UniSum" target="_blank" rel="noreferrer">Explore UniSum on GitHub <span aria-hidden="true">↗</span></a>
-      <div class="demo-status"><span class="status-pulse"></span> Public live demo is being prepared separately.</div>
+    <!-- Key metrics strip -->
+    <section class="spec-strip">
+      <div class="container spec-grid">
+        <div class="spec-item">
+          <span class="spec-val mono">03</span>
+          <span class="spec-key">Supported sources</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-val mono">384</span>
+          <span class="spec-key">Embedding dimensions</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-val mono">450 / 50</span>
+          <span class="spec-key">Chunk size &amp; overlap</span>
+        </div>
+        <div class="spec-item">
+          <span class="spec-val mono">pgvector</span>
+          <span class="spec-key">Cloud vector store</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capabilities -->
+    <section class="section container" id="capabilities">
+      <div class="section-head reveal">
+        <span class="eyebrow">Capabilities</span>
+        <h2>Three input formats, one grounded workflow.</h2>
+        <p>Choose your source material and ask natural-language questions backed by retrieved passages.</p>
+      </div>
+
+      <div class="card-grid three-col">
+        <article class="card reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <path d="M14 2v6h6"/>
+              <path d="M16 13H8"/>
+              <path d="M16 17H8"/>
+            </svg>
+          </div>
+          <h3>PDF documents</h3>
+          <p>Upload reports, lecture notes, or research papers up to 10 MB and 100 pages with selectable text.</p>
+          <div class="card-foot mono">PyMuPDF · Top 5 chunks</div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M2 12h20"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+          </div>
+          <h3>Public webpages</h3>
+          <p>Paste any public HTTPS URL to extract article text, clean HTML boilerplate, and query the indexed page.</p>
+          <div class="card-foot mono">Requests + BeautifulSoup · Top 10</div>
+        </article>
+
+        <article class="card reveal">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="3"/>
+              <polygon points="10 8.5 16 12 10 15.5 10 8.5"/>
+            </svg>
+          </div>
+          <h3>YouTube transcripts</h3>
+          <p>Import videos with available English or Hindi captions to search and summarize spoken content quickly.</p>
+          <div class="card-foot mono">YouTube Transcript API · Top 10</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Pipeline -->
+    <section class="section section-alt" id="pipeline">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">How it works</span>
+          <h2>Retrieval-Augmented Generation, end to end.</h2>
+          <p>Every question passes through semantic search before reaching the model, keeping answers tied to your source.</p>
+        </div>
+
+        <ol class="pipeline-grid reveal">
+          <li class="pipe-step">
+            <span class="pipe-num mono">01</span>
+            <h3>Extract</h3>
+            <p>Load text from PDFs, HTTPS pages, or video captions.</p>
+          </li>
+          <li class="pipe-step">
+            <span class="pipe-num mono">02</span>
+            <h3>Chunk</h3>
+            <p>Split with LangChain into 450-char slices with 50 overlap.</p>
+          </li>
+          <li class="pipe-step">
+            <span class="pipe-num mono">03</span>
+            <h3>Embed</h3>
+            <p>Generate 384-dim vectors via all-MiniLM-L6-v2 (FastEmbed).</p>
+          </li>
+          <li class="pipe-step">
+            <span class="pipe-num mono">04</span>
+            <h3>Index</h3>
+            <p>Store session-scoped rows in Supabase PostgreSQL + pgvector.</p>
+          </li>
+          <li class="pipe-step">
+            <span class="pipe-num mono">05</span>
+            <h3>Retrieve</h3>
+            <p>Match top chunks using HNSW cosine distance search.</p>
+          </li>
+          <li class="pipe-step pipe-step-accent">
+            <span class="pipe-num mono">06</span>
+            <h3>Answer</h3>
+            <p>Generate grounded responses via Google Gemini API.</p>
+          </li>
+        </ol>
+
+        <div class="callout reveal">
+          <strong>Grounding rule:</strong>
+          <span>The prompt instructs the model to rely only on retrieved passages and return “no” when the source does not contain enough information.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stack -->
+    <section class="section container" id="stack">
+      <div class="split-layout">
+        <div class="section-head reveal">
+          <span class="eyebrow">Architecture &amp; Stack</span>
+          <h2>Cloud-first demo, plus the original local API.</h2>
+          <p>
+            The live Streamlit app runs directly on Supabase pgvector and Gemini. The repository also preserves the earlier local FastAPI + ChromaDB + DeepSeek-R1 implementation for reference.
+          </p>
+          <a class="inline-link" href="https://github.com/tarun-tripathi/UniSum/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noreferrer">
+            Read architecture docs <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <div class="stack-table reveal">
+          <div class="stack-row">
+            <div class="stack-cat">Interface &amp; runtime</div>
+            <div class="tags">
+              <span>Streamlit Cloud</span>
+              <span>FastAPI (local)</span>
+              <span>Uvicorn</span>
+            </div>
+          </div>
+          <div class="stack-row">
+            <div class="stack-cat">Vector database</div>
+            <div class="tags">
+              <span>Supabase PostgreSQL</span>
+              <span>pgvector (HNSW)</span>
+              <span>ChromaDB (local)</span>
+            </div>
+          </div>
+          <div class="stack-row">
+            <div class="stack-cat">Embeddings &amp; LLMs</div>
+            <div class="tags">
+              <span>all-MiniLM-L6-v2</span>
+              <span>FastEmbed / ONNX</span>
+              <span>Gemini API</span>
+              <span>DeepSeek-R1 (local)</span>
+            </div>
+          </div>
+          <div class="stack-row">
+            <div class="stack-cat">Extraction &amp; splitting</div>
+            <div class="tags">
+              <span>PyMuPDF</span>
+              <span>BeautifulSoup</span>
+              <span>YouTube Transcript API</span>
+              <span>LangChain Splitter</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team -->
+    <section class="section section-alt" id="team">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Project team</span>
+          <h2>Built as a B.Tech Major Project.</h2>
+          <p>Department of AI &amp; ML, LNCT Bhopal · Session 2025–26.</p>
+        </div>
+
+        <div class="team-grid reveal">
+          <div class="card">
+            <div class="card-label mono">Tarun’s contribution</div>
+            <h3>RAG pipeline &amp; retrieval</h3>
+            <p>Designed and implemented text chunking, sentence-transformer embeddings, vector similarity retrieval, and grounded prompting.</p>
+            <div class="tags">
+              <span>Chunking</span>
+              <span>Embeddings</span>
+              <span>Vector search</span>
+              <span>Grounding</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-label mono">Team members</div>
+            <ul class="member-list">
+              <li>
+                <span class="avatar">TT</span>
+                <div><strong>Tarun Tripathi</strong><span>RAG pipeline</span></div>
+              </li>
+              <li>
+                <span class="avatar">VS</span>
+                <div><strong>Vatsalya Shukla</strong><span>Project team</span></div>
+              </li>
+              <li>
+                <span class="avatar">VK</span>
+                <div><strong>Vishnu Kumar</strong><span>Project team</span></div>
+              </li>
+            </ul>
+            <div class="guide-row">
+              <span class="mono">PROJECT GUIDE</span>
+              <strong>Prof. Harsh Nigam</strong>
+              <span>Dept. of AI &amp; ML · LNCT Bhopal</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section container">
+      <div class="cta-box reveal">
+        <h2>Try UniSum with your own source material.</h2>
+        <p>Upload a non-confidential PDF, paste a public URL, or drop in a YouTube video with captions.</p>
+        <div class="hero-actions center">
+          <a class="btn btn-primary" href="https://unisum.streamlit.app/" target="_blank" rel="noreferrer">
+            Open live app <span aria-hidden="true">↗</span>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/tarun-tripathi/UniSum" target="_blank" rel="noreferrer">
+            Browse repository
+          </a>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="site-footer section-shell">
-    <a class="brand" href="#top"><span class="brand-mark"><span></span><span></span><span></span></span><span>Uni<span class="brand-accent">Sum</span></span></a>
-    <p>A multi-source Retrieval-Augmented Generation project.</p>
-    <div class="footer-links"><a href="https://github.com/tarun-tripathi/UniSum" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://tarun-tripathi.github.io/" target="_blank" rel="noreferrer">Portfolio ↗</a></div>
-    <small>© <span id="current-year">2026</span> UniSum project team · LNCT Bhopal</small>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-logo sm" aria-hidden="true">U</span>
+        <span>UniSum</span>
+        <span class="footer-sep">·</span>
+        <span class="footer-note">Multi-Source RAG Assistant</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://unisum.streamlit.app/" target="_blank" rel="noreferrer">Live app</a>
+        <a href="https://github.com/tarun-tripathi/UniSum" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://tarun-tripathi.github.io/" target="_blank" rel="noreferrer">Portfolio</a>
+        <span class="footer-copy">© <span id="current-year">2026</span> LNCT Bhopal</span>
+      </div>
+    </div>
   </footer>
 </body>
 </html>
