@@ -14,6 +14,7 @@ from urllib.parse import urljoin, urlparse
 
 import fitz
 import requests
+from dotenv import load_dotenv
 from bs4 import BeautifulSoup
 from fastembed import TextEmbedding
 from google import genai
@@ -21,6 +22,8 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from supabase import Client, create_client
 
 from youtube_utils import extract_video_id, fetch_transcript_text
+
+load_dotenv()
 
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 EMBEDDING_DIMENSION = 384
